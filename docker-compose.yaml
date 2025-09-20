@@ -1,0 +1,52 @@
+version: "3.9"
+
+services:
+  # Frontend Service
+  frontend:
+    image: srikar0313/travel-list-frontend:1.0.0
+    container_name: frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - packing-service
+    networks:
+      - travel-net
+
+  # Mongo Database
+  mongo:
+    image: mongo:6
+    container_name: mongo
+    ports:
+      - "27017:27017"
+    networks:
+      - travel-net
+
+  # Packing Service
+  packing-service:
+    image: srikar0313/packing-service:1.0.0
+    container_name: packing-service
+    ports:
+      - "4000:4000"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/packingdb
+    depends_on:
+      - mongo
+    networks:
+      - travel-net
+
+  # Stats Service
+  stats-service:
+    image: srikar0313/stats-service:1.0.0
+    container_name: stats-service
+    ports:
+      - "4001:4001"
+    environment:
+      - PACKING_SERVICE_URL=http://packing-service:4000/api/items
+    depends_on:
+      - packing-service
+    networks:
+      - travel-net
+
+networks:
+  travel-net:
+    driver: bridge
